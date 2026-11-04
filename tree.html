@@ -10,7 +10,7 @@
 header{padding:22px 28px;background:#fff;border-bottom:1px solid #e7eaf0}
 h1{margin:0 0 7px;font-size:24px}.sub{color:#697386;font-size:13px}
 .wrap{max-width:1400px;margin:auto;padding:20px}
-.cards{display:grid;grid-template-columns:repeat(4,1fr);gap:12px;margin-bottom:18px}
+.cards{display:grid;grid-template-columns:repeat(5,1fr);gap:12px;margin-bottom:18px}
 .card{background:#fff;border:1px solid #e7eaf0;border-radius:12px;padding:16px}.label{font-size:12px;color:#758096}.value{font-size:21px;font-weight:700;margin-top:6px}
 .toolbar{display:flex;gap:10px;align-items:center;margin-bottom:12px;flex-wrap:wrap}
 button{border:1px solid #d8dde7;background:#fff;border-radius:8px;padding:9px 13px;cursor:pointer}button.active{background:#172033;color:white}
@@ -34,6 +34,7 @@ th,td{padding:10px;border-bottom:1px solid #eef0f4;text-align:right}th{text-alig
 <div class="card"><div class="label">총 매수금액</div><div class="value" id="totalCost">-</div></div>
 <div class="card"><div class="label">평가손익</div><div class="value" id="totalProfit">-</div></div>
 <div class="card"><div class="label">수익률</div><div class="value" id="totalRate">-</div></div>
+<div class="card"><div class="label">전일대비 평가손익</div><div class="value" id="totalDailyProfit">-</div></div>
 </section>
 <div class="toolbar">
 <button class="active" data-account="전체">전체</button>
@@ -94,10 +95,13 @@ if(currentAccount==="전일대비"){
 }	
  d.forEach(x=>{x.평가금액=x.보유주식수*x.현재가;x.수익금액=x.평가금액-x.총매수금액;x.수익률=x.총매수금액?x.수익금액/x.총매수금액:0});
  const cost=d.reduce((a,x)=>a+x.총매수금액,0), val=d.reduce((a,x)=>a+x.평가금액,0), profit=val-cost;
+  const dailyProfit=d.reduce((a,x)=>a+(Number(x.보유주식수)||0)*(Number(x.전일대비)||0),0);
  document.getElementById("totalCost").textContent=won(cost);
  document.getElementById("totalValue").textContent=won(val);
  document.getElementById("totalProfit").textContent=(profit>=0?"+":"")+won(profit);
  document.getElementById("totalRate").textContent=pct(cost?profit/cost:0);
+  document.getElementById("totalDailyProfit").textContent=(dailyProfit>=0?"+":"")+won(dailyProfit);
+  document.getElementById("totalDailyProfit").className="value "+(dailyProfit>=0?"pos":"neg");
  drawTree(d); drawTable(d);
 }
 function color(rate){
