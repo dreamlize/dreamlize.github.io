@@ -6,6 +6,32 @@
 <title>드림라이즈연구소 | 소식</title>
 <link href="https://fonts.googleapis.com/css2?family=Noto+Sans+KR&display=swap" rel="stylesheet">
 <link rel="stylesheet" href="css/style.css">
+
+<!-- 게시판 전용 스타일 (기존 style.css는 수정하지 않아도 됩니다) -->
+<style>
+  .board-wrap { max-width: 860px; margin: 0 auto; padding: 0 20px 40px; }
+  .bd-toolbar { display: flex; gap: 8px; justify-content: flex-end; align-items: center; margin-bottom: 16px; flex-wrap: wrap; }
+  .bd-toolbar .bd-status { margin-right: auto; font-size: 13px; color: #777; }
+  .bd-btn { font-family: inherit; font-size: 14px; padding: 8px 16px; border: 1px solid #bbb; background: #fff; color: #333; border-radius: 6px; cursor: pointer; }
+  .bd-btn:hover { background: #f3f3f3; }
+  .bd-btn.primary { background: #1f3a5f; border-color: #1f3a5f; color: #fff; }
+  .bd-btn.primary:hover { background: #2b4d7d; }
+  .bd-btn.danger { color: #c0392b; border-color: #e0b4ae; }
+  .bd-btn.small { font-size: 12px; padding: 4px 10px; }
+  .bd-post { background: #fff; border: 1px solid #e3e3e3; border-radius: 10px; padding: 20px 22px; margin-bottom: 14px; text-align: left; }
+  .bd-post h3 { margin: 0 0 6px; font-size: 18px; }
+  .bd-date { font-size: 12px; color: #888; margin-bottom: 12px; }
+  .bd-content { white-space: pre-wrap; word-break: break-word; line-height: 1.7; font-size: 15px; }
+  .bd-actions { margin-top: 14px; display: flex; gap: 6px; justify-content: flex-end; }
+  .bd-empty { text-align: center; color: #888; padding: 40px 0; }
+  .bd-panel { background: #fafafa; border: 1px solid #ddd; border-radius: 10px; padding: 20px; margin-bottom: 20px; text-align: left; }
+  .bd-panel label { display: block; font-size: 13px; color: #555; margin: 10px 0 4px; }
+  .bd-panel input, .bd-panel textarea { width: 100%; box-sizing: border-box; font-family: inherit; font-size: 15px; padding: 10px; border: 1px solid #ccc; border-radius: 6px; }
+  .bd-panel textarea { min-height: 220px; resize: vertical; line-height: 1.6; }
+  .bd-panel .bd-row { display: flex; gap: 8px; justify-content: flex-end; margin-top: 14px; }
+  .bd-msg { font-size: 13px; color: #c0392b; margin-top: 8px; }
+  [hidden] { display: none !important; }
+</style>
 </head>
 <body>
 
@@ -24,15 +50,45 @@
   <h2>소식</h2>
 </section>
 
-<section class="cases">
-  <div class="case-card fade-in">
-    <h3>홈페이지 오픈</h3>
-    <p>2025.09. 홈페이지 오픈</p>
+<!-- ===== 게시판 영역 ===== -->
+<section class="board-wrap">
+
+  <div class="bd-toolbar">
+    <span class="bd-status" id="bdStatus"></span>
+    <button class="bd-btn" id="bdLoginBtn" type="button">관리자</button>
+    <button class="bd-btn primary" id="bdWriteBtn" type="button" hidden>글쓰기</button>
+    <button class="bd-btn" id="bdLogoutBtn" type="button" hidden>로그아웃</button>
   </div>
-  <div class="case-card fade-in">
-    <h3>과제 수주</h3>
-    <p>중기부 과제 기획, 제안, 관리 과제 수주 (주식회사 ABC)</p>
+
+  <!-- 로그인 패널 -->
+  <div class="bd-panel" id="bdLoginPanel" hidden>
+    <label for="bdEmail">이메일</label>
+    <input type="email" id="bdEmail" autocomplete="username">
+    <label for="bdPw">비밀번호</label>
+    <input type="password" id="bdPw" autocomplete="current-password">
+    <div class="bd-msg" id="bdLoginMsg"></div>
+    <div class="bd-row">
+      <button class="bd-btn" id="bdLoginCancel" type="button">취소</button>
+      <button class="bd-btn primary" id="bdLoginSubmit" type="button">로그인</button>
+    </div>
   </div>
+
+  <!-- 글쓰기/수정 패널 -->
+  <div class="bd-panel" id="bdEditor" hidden>
+    <label for="bdTitle">제목</label>
+    <input type="text" id="bdTitle" maxlength="100">
+    <label for="bdBody">내용</label>
+    <textarea id="bdBody"></textarea>
+    <div class="bd-msg" id="bdEditMsg"></div>
+    <div class="bd-row">
+      <button class="bd-btn" id="bdEditCancel" type="button">취소</button>
+      <button class="bd-btn primary" id="bdEditSave" type="button">저장</button>
+    </div>
+  </div>
+
+  <!-- 게시글 목록 -->
+  <div id="bdList"><div class="bd-empty">불러오는 중...</div></div>
+
 </section>
 
 <footer>
@@ -40,8 +96,164 @@
 </footer>
 
 <script src="js/script.js"></script>
+
+<script type="module">
+  import { initializeApp } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-app.js";
+  import { getAuth, onAuthStateChanged, signInWithEmailAndPassword, signOut }
+    from "https://www.gstatic.com/firebasejs/10.12.2/firebase-auth.js";
+  import { getFirestore, collection, query, orderBy, onSnapshot, addDoc, updateDoc,
+           deleteDoc, doc, serverTimestamp }
+    from "https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore.js";
+
+  /* ========= 1) 여기만 본인 값으로 교체하세요 ========= */
+  const firebaseConfig = {
+    apiKey: "AIzaSyB6QGzD1HytiuVKqYMhZ35YXoYIsrefO9Q",
+    authDomain: "dreamlize-news.firebaseapp.com",
+    projectId: "dreamlize-news",
+    appId: "1:420997777135:web:a8b9b29992e2457438bd1a"
+  };
+  // Firebase 콘솔 > Authentication > 사용자 에서 본인 계정의 UID 복사
+  const ADMIN_UID = "NF8K90s8c6PCN7L5mGZaHH8nkeg1";
+  /* ==================================================== */
+
+  const app = initializeApp(firebaseConfig);
+  const auth = getAuth(app);
+  const db = getFirestore(app);
+  const postsCol = collection(db, "news");
+
+  const $ = (id) => document.getElementById(id);
+  let isAdmin = false;
+  let editingId = null;
+  let posts = [];
+
+  // ---------- 목록 렌더링 (textContent 사용으로 XSS 방지) ----------
+  function fmtDate(ts) {
+    if (!ts || !ts.toDate) return "";
+    const d = ts.toDate();
+    const p = (n) => String(n).padStart(2, "0");
+    return `${d.getFullYear()}.${p(d.getMonth() + 1)}.${p(d.getDate())} ${p(d.getHours())}:${p(d.getMinutes())}`;
+  }
+
+  function render() {
+    const list = $("bdList");
+    list.innerHTML = "";
+    if (!posts.length) {
+      const e = document.createElement("div");
+      e.className = "bd-empty";
+      e.textContent = "등록된 게시글이 없습니다.";
+      list.appendChild(e);
+      return;
+    }
+    posts.forEach((p) => {
+      const card = document.createElement("div");
+      card.className = "bd-post";
+
+      const h = document.createElement("h3");
+      h.textContent = p.title;
+      const d = document.createElement("div");
+      d.className = "bd-date";
+      d.textContent = fmtDate(p.createdAt) + (p.updatedAt && p.updatedAt.toMillis && p.createdAt && p.updatedAt.toMillis() !== p.createdAt.toMillis() ? " (수정됨)" : "");
+      const c = document.createElement("div");
+      c.className = "bd-content";
+      c.textContent = p.content;
+
+      card.append(h, d, c);
+
+      if (isAdmin) {
+        const act = document.createElement("div");
+        act.className = "bd-actions";
+        const eb = document.createElement("button");
+        eb.className = "bd-btn small";
+        eb.type = "button";
+        eb.textContent = "수정";
+        eb.onclick = () => openEditor(p);
+        const db_ = document.createElement("button");
+        db_.className = "bd-btn small danger";
+        db_.type = "button";
+        db_.textContent = "삭제";
+        db_.onclick = () => removePost(p);
+        act.append(eb, db_);
+        card.appendChild(act);
+      }
+      list.appendChild(card);
+    });
+  }
+
+  // ---------- 실시간 구독 (누구나 읽기 가능) ----------
+  onSnapshot(query(postsCol, orderBy("createdAt", "desc")),
+    (snap) => {
+      posts = snap.docs.map((x) => ({ id: x.id, ...x.data() }));
+      render();
+    },
+    () => { $("bdList").innerHTML = '<div class="bd-empty">게시글을 불러오지 못했습니다.</div>'; }
+  );
+
+  // ---------- 로그인 / 로그아웃 ----------
+  onAuthStateChanged(auth, (user) => {
+    isAdmin = !!user && user.uid === ADMIN_UID;
+    $("bdLoginBtn").hidden = isAdmin;
+    $("bdWriteBtn").hidden = !isAdmin;
+    $("bdLogoutBtn").hidden = !isAdmin;
+    $("bdStatus").textContent = isAdmin ? "관리자 모드" : "";
+    if (!isAdmin) { $("bdEditor").hidden = true; }
+    if (user && !isAdmin) signOut(auth); // 다른 계정은 즉시 로그아웃
+    render();
+  });
+
+  $("bdLoginBtn").onclick = () => { $("bdLoginPanel").hidden = false; $("bdEmail").focus(); };
+  $("bdLoginCancel").onclick = () => { $("bdLoginPanel").hidden = true; $("bdLoginMsg").textContent = ""; };
+  $("bdLoginSubmit").onclick = async () => {
+    $("bdLoginMsg").textContent = "";
+    try {
+      await signInWithEmailAndPassword(auth, $("bdEmail").value.trim(), $("bdPw").value);
+      $("bdPw").value = "";
+      $("bdLoginPanel").hidden = true;
+    } catch (e) {
+      $("bdLoginMsg").textContent = "로그인에 실패했습니다. 이메일/비밀번호를 확인하세요.";
+    }
+  };
+  $("bdPw").addEventListener("keydown", (e) => { if (e.key === "Enter") $("bdLoginSubmit").click(); });
+  $("bdLogoutBtn").onclick = () => signOut(auth);
+
+  // ---------- 글쓰기 / 수정 ----------
+  function openEditor(post) {
+    editingId = post ? post.id : null;
+    $("bdTitle").value = post ? post.title : "";
+    $("bdBody").value = post ? post.content : "";
+    $("bdEditMsg").textContent = "";
+    $("bdEditor").hidden = false;
+    $("bdEditor").scrollIntoView({ behavior: "smooth", block: "start" });
+    $("bdTitle").focus();
+  }
+  $("bdWriteBtn").onclick = () => openEditor(null);
+  $("bdEditCancel").onclick = () => { $("bdEditor").hidden = true; editingId = null; };
+
+  $("bdEditSave").onclick = async () => {
+    if (!isAdmin) return;
+    const title = $("bdTitle").value.trim();
+    const content = $("bdBody").value.trim();
+    if (!title || !content) { $("bdEditMsg").textContent = "제목과 내용을 입력하세요."; return; }
+    try {
+      if (editingId) {
+        await updateDoc(doc(db, "news", editingId), { title, content, updatedAt: serverTimestamp() });
+      } else {
+        await addDoc(postsCol, { title, content, createdAt: serverTimestamp(), updatedAt: serverTimestamp() });
+      }
+      $("bdEditor").hidden = true;
+      editingId = null;
+    } catch (e) {
+      $("bdEditMsg").textContent = "저장에 실패했습니다. 권한(보안 규칙)을 확인하세요.";
+    }
+  };
+
+  // ---------- 삭제 ----------
+  async function removePost(p) {
+    if (!isAdmin) return;
+    if (!confirm(`"${p.title}" 글을 삭제할까요?`)) return;
+    try { await deleteDoc(doc(db, "news", p.id)); }
+    catch (e) { alert("삭제에 실패했습니다."); }
+  }
+</script>
+
 </body>
-
 </html>
-
-
