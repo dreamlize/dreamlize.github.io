@@ -43,7 +43,20 @@ footer { background:#333; color:#fff; text-align:center; padding:30px 20px; }
 
 }
 
+/* 웹(기본): 현재 상태 유지 */
+.logo-img {
+  max-width: 35%;
+  height: auto;
+}
 
+/* 모바일: 화면 가로의 30% */
+@media (max-width: 768px) {
+  .logo-img {
+    width: 30%;
+    max-width: 30%;
+    height: auto;
+  }
+}
 
 
 
