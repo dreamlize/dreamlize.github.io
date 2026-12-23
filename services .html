@@ -1,0 +1,136 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>드림라이즈연구소 | 서비스</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Noto+Sans+KR:wght@400;500;700&display=swap" rel="stylesheet">
+<link rel="icon" type="image/png" href="img/111.png">
+<link rel="stylesheet" href="css/style.css?v=2">
+<style>
+/* ===== 서비스 페이지: 카드 · 진행 절차 ===== */
+.sec-title, .sec-lead { text-align: center; }
+.info-grid { align-items: stretch; }
+.info-card, .process li { background: #fff; border: 2px solid #f0f1f3; border-radius: 24px; }
+.info-card { width: 480px; max-width: 100%; padding: 32px 24px; text-align: center; }
+.info-grid.four .info-card { width: 270px; padding: 28px 16px; }
+.info-card h3 { margin: 0 0 20px; font-size: 1.35rem; color: #0a6cd6; }
+.info-head { margin: 0 0 16px; font-size: 1.1rem; font-weight: 500; color: #111; }
+.info-head strong { display: block; }
+.info-card ul, .info-desc { margin: 0; font-size: 0.92rem; line-height: 1.9; color: #555; }
+.process { list-style: none; width: 100%; max-width: 920px; margin: 0; padding: 0; display: grid; gap: 12px; }
+.process li { display: grid; grid-template-columns: 240px 1fr; align-items: center; gap: 16px; padding: 18px 28px; }
+.process h3 { margin: 0; font-size: 1.1rem; color: #0a6cd6; }
+.process p { margin: 0; color: #444; white-space: nowrap; }
+
+/* 한 줄에 들어가지 않는 폭: 세로 배치 + 왼쪽 정렬 */
+@media (max-width: 900px) {
+  .process li { grid-template-columns: 1fr; gap: 4px; padding: 16px 20px; text-align: left; }
+  .process p { white-space: normal; }
+}
+@media (max-width: 768px) {
+  .info-card, .info-grid.four .info-card { width: 100%; max-width: 560px; padding: 24px 20px; text-align: left; }
+  .info-card h3 { font-size: 1.15rem; margin-bottom: 12px; }
+  .info-head { font-size: 1rem; }
+}
+</style>
+</head>
+<body>
+
+<header>
+  <a class="logo" href="index.html">
+    <img src="img/111.png" alt="드림라이즈연구소 로고">
+    <span><span class="logo-ko">드림라이즈연구소</span> <span class="logo-en">(DREAMLIZE RESEARCH)</span></span>
+  </a>
+  <nav>
+    <a href="index.html">홈</a>
+    <a href="about.html">소개</a>
+    <a href="services.html" aria-current="page">서비스</a>
+    <a href="cases.html">사례</a>
+    <a href="news.html">소식</a>
+  </nav>
+</header>
+
+<section>
+  <h2 class="sec-title">서비스</h2>
+  <p class="sec-lead">드림라이즈연구소는 기업의 기술 아이디어를 정부 R&amp;D 과제로 구조화하고, 연구개발 기획부터 관리·사업화 전략까지 함께합니다.</p>
+</section>
+
+<section class="services info-grid" id="services">
+  <div class="info-card fade-in">
+    <h3>1. 정책·전략 수립 및 경제성 분석</h3>
+    <p class="info-head">현안 분석부터 실행 전략까지<strong>과학적 근거로 판단합니다.</strong></p>
+    <ul>
+      <li>과학기술 현안과 정책 이슈 심층 연구</li>
+      <li>경제성·효율성·타당성·지속가능성 분석</li>
+      <li>국가·지자체·기업 맞춤형 정책 및 실행 전략 수립</li>
+      <li>기술·사업 역량 진단과 사업화 가능성 검토</li>
+      <li>성과 확산, 기술사업화 및 시장진출 전략</li>
+    </ul>
+  </div>
+  <div class="info-card fade-in">
+    <h3>2. 연구과제 기획·관리 컨설팅</h3>
+    <p class="info-head">과제 발굴부터 성과까지<strong>전 과정을 함께합니다.</strong></p>
+    <ul>
+      <li>정부 R&amp;D 과제 발굴 및 적합성 진단</li>
+      <li>목표·성과지표·개발내용·추진체계 기획</li>
+      <li>연구개발계획서 작성 및 고도화</li>
+      <li>발표자료 구성, 예상 질의·답변, 리허설</li>
+      <li>일정·예산·성과·리스크 관리, 협약·정산 대응</li>
+      <li>연구조직 구축 및 연구개발 운영 자문</li>
+    </ul>
+  </div>
+</section>
+
+<section>
+  <h2 class="sec-title">함께하는 고객</h2>
+  <p class="sec-lead">규모와 분야에 맞는 방식으로 과제의 기획부터 성과까지 지원합니다.</p>
+</section>
+
+<section class="services info-grid four">
+  <div class="info-card fade-in">
+    <h3>대학·연구기관</h3>
+    <p class="info-head">연구에 집중할 수 있게<strong>부담을 덜어드립니다.</strong></p>
+    <p class="info-desc">연구과제 기획과 행정 부담 경감</p>
+  </div>
+  <div class="info-card fade-in">
+    <h3>중소·중견기업</h3>
+    <p class="info-head">R&amp;D 과제 도전부터<strong>수행까지 지원합니다.</strong></p>
+    <p class="info-desc">과제 도전과 수행 체계 지원</p>
+  </div>
+  <div class="info-card fade-in">
+    <h3>스타트업</h3>
+    <p class="info-head">기술 사업화를 위한<strong>첫 과제를 설계합니다.</strong></p>
+    <p class="info-desc">아이디어의 과제 구조화</p>
+  </div>
+  <div class="info-card fade-in">
+    <h3>연구소·연구조직</h3>
+    <p class="info-head">안정적인 연구 운영과<strong>성과를 관리합니다.</strong></p>
+    <p class="info-desc">연구 운영과 성과 관리 지원</p>
+  </div>
+</section>
+
+<section>
+  <h2 class="sec-title">진행 절차</h2>
+  <p class="sec-lead">상담에서 최종 전달까지 5단계로 진행합니다. 일정은 자료 제공 및 협의에 따라 조정될 수 있습니다.</p>
+</section>
+
+<section class="services">
+  <ul class="process fade-in">
+    <li><h3>사전 상담 및 진단</h3><p>사업목표, 기술현황, 필요사항, 지원사업 경험 확인</p></li>
+    <li><h3>공고·기술·시장 분석</h3><p>공고 요건, 기술 수준, 사업화 가능성 및 경쟁 환경 검토</p></li>
+    <li><h3>과제 구조 및 전략 수립</h3><p>개발목표, 세부 내용, 성과지표, 추진체계, 일정과 위험요인 설계</p></li>
+    <li><h3>문서화 및 협의</h3><p>기획안 또는 계획서 초안 작성, 사실관계·방향 협의</p></li>
+    <li><h3>최종 검토 및 전달</h3><p>수정사항 반영, 최종 산출물 전달, 제출·발표 준비 자문</p></li>
+  </ul>
+</section>
+
+<footer>
+  &copy; 2026 드림라이즈연구소 (DREAMLIZE RESEARCH LLC). All Rights Reserved.<br class="br-m"> 연락처: dreamlize208@gmail.com
+</footer>
+
+<script src="js/script.js"></script>
+</body>
+</html>
