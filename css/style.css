@@ -147,28 +147,4 @@ footer {
 .br-m { display: none; }
 @media (max-width: 768px) { .br-m { display: inline; } }
 
-/* ===== 서비스 페이지: 카드 · 진행 절차 ===== */
-.sec-title, .sec-lead { text-align: center; }
-.info-grid { align-items: stretch; }
-.info-card, .process li { background: #fff; border: 2px solid #f0f1f3; border-radius: 24px; }
-.info-card { width: 480px; max-width: 100%; padding: 32px 24px; text-align: center; }
-.info-grid.four .info-card { width: 270px; padding: 28px 16px; }
-.info-card h3 { margin: 0 0 20px; font-size: 1.35rem; color: #0a6cd6; }
-.info-head { margin: 0 0 16px; font-size: 1.1rem; font-weight: 500; color: #111; }
-.info-head strong { display: block; }
-.info-card ul, .info-desc { margin: 0; font-size: 0.92rem; line-height: 1.9; color: #555; }
-.process { list-style: none; width: 100%; max-width: 920px; margin: 0; padding: 0; display: grid; gap: 12px; }
-.process li { display: grid; grid-template-columns: 240px 1fr; align-items: center; gap: 16px; padding: 18px 28px; }
-.process h3 { margin: 0; font-size: 1.1rem; color: #0a6cd6; }
-.process p { margin: 0; color: #444; white-space: nowrap; }
 
-/* 한 줄에 들어가지 않는 폭: 세로 배치 + 왼쪽 정렬 */
-@media (max-width: 900px) {
-  .process li { grid-template-columns: 1fr; gap: 4px; padding: 16px 20px; text-align: left; }
-  .process p { white-space: normal; }
-}
-@media (max-width: 768px) {
-  .info-card, .info-grid.four .info-card { width: 100%; max-width: 560px; padding: 24px 20px; text-align: left; }
-  .info-card h3 { font-size: 1.15rem; margin-bottom: 12px; }
-  .info-head { font-size: 1rem; }
-}
